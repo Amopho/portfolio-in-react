@@ -67,6 +67,7 @@ test("desktop carousel moves the cards and keeps the selected card centered", as
 }) => {
   await page.goto("./");
   const headings = page.locator(".situation-card h3");
+  await expect(page.locator(".situation-card:visible")).toHaveCount(3);
   await expect(headings).toHaveText([
     "Du fühlst dich überfordert",
     "Du möchtest sicher sein,",
@@ -90,6 +91,42 @@ test("desktop carousel moves the cards and keeps the selected card centered", as
     "Du möchtest sicher sein,",
     "Du willst die Gesundheit deines Hundes",
   ]);
+});
+
+test("desktop displays only the selected situation and its immediate neighbours at every dot", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const titles = [
+    "Du fühlst dich überfordert",
+    "Du möchtest sicher sein,",
+    "Du willst die Gesundheit deines Hundes",
+    "Du planst eine Futterumstellung",
+    "Dein Hund hat Übergewicht",
+    "Dein Hund frisst schlecht oder ist sehr wählerisch",
+    "Ein neuer Hund zieht ein",
+  ];
+  for (let selected = 0; selected < titles.length; selected += 1) {
+    await page.getByRole("button", {
+      name: `Situation ${selected + 1}`,
+      exact: true,
+    }).click();
+    const cards = page.locator(".situation-card:visible");
+    await expect(cards).toHaveCount(3);
+    await expect(cards.locator("h3")).toHaveText(
+      [-1, 0, 1].map((offset) => titles[(selected + offset + titles.length) % titles.length]),
+    );
+    await expect(cards.nth(1)).toHaveAttribute("aria-current", "true");
+    const positions = await cards.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const { x, y, right } = node.getBoundingClientRect();
+        return { x, y, right };
+      }),
+    );
+    expect(positions[0].right).toBeLessThanOrEqual(positions[1].x);
+    expect(positions[1].right).toBeLessThanOrEqual(positions[2].x);
+    expect(Math.max(...positions.map(({ y }) => y)) - Math.min(...positions.map(({ y }) => y))).toBeLessThan(1);
+  }
 });
 
 test("all seven screenshot cards are reachable through the carousel arrows", async ({

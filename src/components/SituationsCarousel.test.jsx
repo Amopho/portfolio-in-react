@@ -14,6 +14,24 @@ test("an empty dataset renders no carousel or controls", () => {
   const { container } = render(<SituationsCarousel items={[]} />);
   expect(container.innerHTML).toBe("");
 });
+test("each selection renders only its immediate neighbours with the active card centered", () => {
+  const { container } = render(<SituationsCarousel items={items(7)} />);
+  for (let selected = 0; selected < 7; selected += 1) {
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: `Situation ${selected + 1}`,
+        exact: true,
+      }),
+    );
+    const cards = screen.getAllByRole("article");
+    expect(cards).toHaveLength(3);
+    expect(cards.map((card) => card.querySelector("h3").textContent)).toEqual(
+      [-1, 0, 1].map((offset) => `Situation ${(selected + offset + 7) % 7 + 1}`),
+    );
+    expect(cards[1].getAttribute("aria-current")).toBe("true");
+    expect(container.querySelectorAll(".situation-card.selected")).toHaveLength(1);
+  }
+});
 test("one situation is a static card without redundant controls", () => {
   const { container } = render(<SituationsCarousel items={items(1)} />);
   expect(screen.getAllByRole("article")).toHaveLength(1);
