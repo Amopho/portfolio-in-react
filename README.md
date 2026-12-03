@@ -77,16 +77,30 @@ unpublished customer statements. See the [publication checklist](docs/testing/PF
 
 `SituationsCarousel` accepts an array of records with a renderable `icon`, a
 unique stable `title`, and `text`. Omitted `items` uses the existing seven records.
+The built-in records also have stable `id` values for solution mapping; custom
+records without IDs still render the carousel but have no mapped solution.
 
-- Empty array: render nothing.
+- Empty array: render nothing. `App situationItems={[]}` also omits the surrounding
+  section, heading, spacing and navigation link.
 - One record: one selected static card, without arrows or dots.
 - Two records: render each once; selection loops through the two records.
 - Three or more: retain the looping three-card desktop window and selected
   mobile card, arrows, dots and keyboard controls.
-- When the array shrinks, rendered selection remains within bounds.
+- Selection follows a stable ID (or stable title for ID-less records) through
+  reordering. Removing the selected card selects the first remaining card.
+- An initially populated carousel keeps the existing second-card selection (or
+  the sole card). Empty data clears selection; repopulation selects the first card.
 
 Malformed records and non-array values are outside this internal component's
 contract; no schema/dependency layer is introduced.
+
+`data/situationSolutions.js` currently contains only the supplied, approved
+Futterumstellung solution (`diet-change`). Its panel appears directly below the
+dots when that situation is selected. Missing or unapproved solutions render no
+panel. `SituationSolution` owns presentation; the carousel's selection drives both
+the highlighted card and its solution, without a second selection state. The
+existing live announcement includes the solution heading and focus stays on the
+carousel control. No autoplay or solution animation is introduced.
 
 ## Styles and assets
 

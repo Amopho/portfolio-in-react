@@ -53,6 +53,16 @@ test("renders the complete mockup as semantic React sections with one main headi
     expect(container.querySelector(link.getAttribute("href"))).not.toBeNull();
   expect(container.querySelector("a a, a button, button a")).toBeNull();
 });
+test("empty situation data omits the whole section and its navigation link", () => {
+  const { container } = render(<App situationItems={[]} />);
+  expect(container.querySelector("#situations")).toBeNull();
+  expect(screen.queryByRole("heading", { name: "Kennst du das?" })).toBeNull();
+  expect(
+    screen.queryByRole("group", { name: "Typische Situationen" }),
+  ).toBeNull();
+  expect(container.querySelector('a[href="#situations"]')).toBeNull();
+  expect(container.querySelector("#values")).not.toBeNull();
+});
 test("all seven screenshot situations can be selected and the carousel wraps", () => {
   const { container } = render(<App />);
   const expected = [

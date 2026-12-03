@@ -9,24 +9,28 @@ import About from "./components/About";
 import { Benefits } from "./components/Benefits";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
-export default function App() {
+export default function App({ situationItems }) {
+  const hasSituations =
+    situationItems === undefined || situationItems.length > 0;
   return (
     <div className="App">
       <a className="skip-link" href="#main">
         Zum Inhalt
       </a>
-      <Menu />
+      <Menu showSituations={hasSituations} />
       <main id="main" className="portfolio-content">
         <section id="home" aria-label="Start">
           <Home />
         </section>
-        <section
-          id="situations"
-          aria-label="Kennst du das?"
-          className="section-space wave-section"
-        >
-          <Situations />
-        </section>
+        {hasSituations && (
+          <section
+            id="situations"
+            aria-label="Kennst du das?"
+            className="section-space wave-section"
+          >
+            <Situations items={situationItems} />
+          </section>
+        )}
         <section id="values" aria-label="Meine Werte" className="section-space">
           <Values />
         </section>

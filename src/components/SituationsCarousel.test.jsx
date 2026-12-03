@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { SituationsCarousel } from "./Situations";
+import Situations, { SituationsCarousel } from "./Situations";
 
 const items = (count) =>
   Array.from({ length: count }, (_, index) => ({
@@ -9,6 +9,59 @@ const items = (count) =>
     text: `Description ${index + 1}`,
   }));
 afterEach(cleanup);
+
+test("the supplied solution follows the selected situation and is absent for other cards", () => {
+  const { container } = render(<SituationsCarousel />);
+  expect(
+    screen.queryByRole("region", { name: "Entspannt zur neuen Fütterung" }),
+  ).toBeNull();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Situation 4", exact: true }),
+  );
+  const panel = screen.getByRole("region", {
+    name: "Entspannt zur neuen Fütterung",
+  });
+  expect(container.querySelector(".carousel-dots").nextElementSibling).toBe(
+    panel,
+  );
+  expect(panel.querySelectorAll("li")).toHaveLength(3);
+  expect(
+    container.querySelector(".selected").getAttribute("aria-details"),
+  ).toBe(panel.id);
+  expect(screen.getByRole("status").textContent).toContain(
+    "Meine Lösung für dich: Entspannt zur neuen Fütterung",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Nächste Situation" }));
+  expect(
+    screen.queryByRole("region", { name: "Entspannt zur neuen Fütterung" }),
+  ).toBeNull();
+});
+
+test("solutions use stable IDs with reordered short datasets and require approval", () => {
+  const data = items(2).map((item, index) => ({
+    ...item,
+    id: index === 0 ? "diet-change" : "unmapped",
+  }));
+  const { rerender } = render(<SituationsCarousel items={data} />);
+  expect(screen.queryByRole("region")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Nächste Situation" }));
+  expect(
+    screen.getByRole("region", { name: "Entspannt zur neuen Fütterung" }),
+  ).toBeTruthy();
+  rerender(<SituationsCarousel items={[data[0]]} />);
+  expect(
+    screen.getByRole("region", { name: "Entspannt zur neuen Fütterung" }),
+  ).toBeTruthy();
+  rerender(
+    <SituationsCarousel
+      items={[data[0]]}
+      solutions={{ "diet-change": { approved: false } }}
+    />,
+  );
+  expect(screen.queryByRole("region")).toBeNull();
+  rerender(<SituationsCarousel items={[data[0]]} solutions={{}} />);
+  expect(screen.queryByRole("region")).toBeNull();
+});
 
 test("an empty dataset renders no carousel or controls", () => {
   const { container } = render(<SituationsCarousel items={[]} />);
@@ -26,10 +79,14 @@ test("each selection renders only its immediate neighbours with the active card 
     const cards = screen.getAllByRole("article");
     expect(cards).toHaveLength(3);
     expect(cards.map((card) => card.querySelector("h3").textContent)).toEqual(
-      [-1, 0, 1].map((offset) => `Situation ${(selected + offset + 7) % 7 + 1}`),
+      [-1, 0, 1].map(
+        (offset) => `Situation ${((selected + offset + 7) % 7) + 1}`,
+      ),
     );
     expect(cards[1].getAttribute("aria-current")).toBe("true");
-    expect(container.querySelectorAll(".situation-card.selected")).toHaveLength(1);
+    expect(container.querySelectorAll(".situation-card.selected")).toHaveLength(
+      1,
+    );
   }
 });
 test("one situation is a static card without redundant controls", () => {
@@ -65,7 +122,7 @@ test("two situations render once each and cycle without duplicate keys", () => {
     errors.mockRestore();
   }
 });
-test("shrinking the dataset keeps selection in bounds", () => {
+test("removing the selected card falls back to the first remaining card", () => {
   const { container, rerender } = render(
     <SituationsCarousel items={items(6)} />,
   );
@@ -74,11 +131,11 @@ test("shrinking the dataset keeps selection in bounds", () => {
   );
   rerender(<SituationsCarousel items={items(2)} />);
   expect(container.querySelector(".selected h3").textContent).toBe(
-    "Situation 2",
+    "Situation 1",
   );
   fireEvent.click(screen.getByRole("button", { name: "Nächste Situation" }));
   expect(container.querySelector(".selected h3").textContent).toBe(
-    "Situation 1",
+    "Situation 2",
   );
   rerender(<SituationsCarousel items={[]} />);
   expect(container.innerHTML).toBe("");
@@ -86,4 +143,42 @@ test("shrinking the dataset keeps selection in bounds", () => {
   expect(container.querySelector(".selected h3").textContent).toBe(
     "Situation 1",
   );
+});
+
+test("an empty situations wrapper omits the heading and container", () => {
+  const { container } = render(<Situations items={[]} />);
+  expect(container.innerHTML).toBe("");
+});
+
+test("selection and solution follow stable IDs through reorder, removal and repopulation", () => {
+  const [first, second, third] = items(3).map((item, index) => ({
+    ...item,
+    id: index === 1 ? "diet-change" : `other-${index}`,
+  }));
+  const { container, rerender } = render(
+    <SituationsCarousel items={[first, second, third]} />,
+  );
+  const selected = () => container.querySelector(".selected h3").textContent;
+  expect(selected()).toBe(second.title);
+  rerender(<SituationsCarousel items={[second, third, first]} />);
+  expect(selected()).toBe(second.title);
+  expect(
+    screen.getByRole("region", { name: "Entspannt zur neuen Fütterung" }),
+  ).toBeTruthy();
+  rerender(<SituationsCarousel items={[third, first]} />);
+  expect(selected()).toBe(third.title);
+  expect(screen.queryByRole("region")).toBeNull();
+  // A previously removed ID returning must not steal the current selection.
+  rerender(<SituationsCarousel items={[second, first, third]} />);
+  expect(selected()).toBe(third.title);
+  rerender(<SituationsCarousel items={[]} />);
+  expect(container.innerHTML).toBe("");
+  rerender(<SituationsCarousel items={[second, third]} />);
+  expect(selected()).toBe(second.title);
+  expect(
+    screen.getByRole("region", { name: "Entspannt zur neuen Fütterung" }),
+  ).toBeTruthy();
+  rerender(<SituationsCarousel items={[second]} />);
+  expect(selected()).toBe(second.title);
+  expect(screen.queryAllByRole("button")).toHaveLength(0);
 });

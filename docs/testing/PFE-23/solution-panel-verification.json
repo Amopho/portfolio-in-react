@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-28",
+  "baseline": "b512441c3f756d23d1a890437ffad10cc41584f7",
+  "scope": "Only the user-supplied diet-change solution; other six situations intentionally have no panel. No commit created for this work yet.",
+  "sourceSha256": {
+    "src/components/Situations.jsx": "ffa225cac8a9fc61df10f2d825d49fcf3e040bfcdf66d0ca7c94492eebbd4616",
+    "src/components/SituationSolution.jsx": "0a3b113250dc24b8d0443730bf36d5c8debe2c0e0aa37eaf5d36a1d870ded0ea",
+    "src/data/situationSolutions.js": "9eb17b1c429044cf600d74de1554babab4cebcfb7556321ba7223c3cab0734a0",
+    "src/styles/layout/_situation-solution.css": "76446708e6b20b19a8a6b957f8c919636c20be5d5757fe94102ce3d3aea91042",
+    "src/styles/main.css": "ed77c04adefb5af44995f24a3d087c6992f7050baeea47819926379d85a05128",
+    "src/components/SituationsCarousel.test.jsx": "8d2d44a5701b6387217c19b4b1fde458fb1c3e193f51c90b971806e3fd418a1c",
+    "tests/e2e/situation-solution.spec.js": "e29190bc9fbc1e7a77d64729edb9f507aff470b87b9127381c0f706691142a72"
+  },
+  "verification": {
+    "unitTests": {
+      "passed": 39,
+      "command": "npm test"
+    },
+    "fullBrowserSuite": {
+      "passed": 16,
+      "command": "npm run test:e2e",
+      "note": "Before the final tablet icon width correction."
+    },
+    "finalResponsiveRecheck": {
+      "passed": 3,
+      "command": "npm run test:e2e -- tests/e2e/situation-solution.spec.js",
+      "productionBuild": "passed via Playwright webServer command",
+      "viewports": [
+        [
+          1440,
+          1000
+        ],
+        [
+          768,
+          1024
+        ],
+        [
+          375,
+          812
+        ]
+      ],
+      "coverage": [
+        "Solution below dots and before outcomes",
+        "Only diet-change displays approved copy; all six unmapped situations omit panel",
+        "Keyboard selection changes solution without moving focus",
+        "No horizontal overflow",
+        "Circular icons on all viewports",
+        "Default motion desktop and reduced motion tablet/mobile"
+      ]
+    },
+    "gitDiffCheck": "passed"
+  },
+  "captures": {
+    "test-results/situation-solution-the-die-b3e57-ws-selection-at-mobile-size/solution-mobile.png": "d3373a35a8f4d3516a48e1a267b32782ccd741aef8201d576b7b7bd83d5746db",
+    "test-results/situation-solution-the-die-5fdab-s-selection-at-desktop-size/solution-desktop.png": "f8a7c0e2b71222af2f2063cd269940eeebdd786c4682dae286a030d875d5cf3b",
+    "test-results/situation-solution-the-die-2e3c0-ws-selection-at-tablet-size/solution-tablet.png": "731effe5778e44edddccbeecba188240234f9c3b12f66172920bef520c08577b"
+  },
+  "captureNote": "Reviewed desktop/tablet/mobile. Sticky header hidden only during section screenshots to avoid covering the capture. Raw captures are generated, ignored test artifacts, not archived by this report.",
+  "remainingPFE23": [
+    "Review six remaining solution mappings",
+    "Card-click and swipe selection are not introduced in this scoped panel implementation",
+    "Final ticket acceptance review and integration"
+  ]
+}

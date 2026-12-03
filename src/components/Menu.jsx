@@ -9,7 +9,7 @@ const links = [
   ["Beratung", "consultation"],
   ["Über mich", "about"],
 ];
-export default function Menu() {
+export default function Menu({ showSituations = true }) {
   const [open, setOpen] = useState(false);
   return (
     <header className="portfolio-header">
@@ -36,17 +36,19 @@ export default function Menu() {
           className={open ? "is-open" : ""}
         >
           <ul className="menu-list">
-            {links.map(([label, id]) => (
-              <li key={id}>
-                <a
-                  href={`#${id}`}
-                  className={id === "home" ? "active" : ""}
-                  onClick={() => setOpen(false)}
-                >
-                  {label}
-                </a>
-              </li>
-            ))}
+            {links
+              .filter(([, id]) => showSituations || id !== "situations")
+              .map(([label, id]) => (
+                <li key={id}>
+                  <a
+                    href={`#${id}`}
+                    className={id === "home" ? "active" : ""}
+                    onClick={() => setOpen(false)}
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
           </ul>
           <a
             className="header-contact"

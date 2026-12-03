@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-03",
+  "branch": "PFE-23_solutions_modelling",
+  "baselineCommit": "b512441c3f756d23d1a890437ffad10cc41584f7",
+  "status": "Verified local uncommitted changes; no merge or deployment.",
+  "changes": [
+    {
+      "files": [
+        "src/App.jsx",
+        "src/components/Menu.jsx"
+      ],
+      "change": "App accepts optional situationItems. Empty data omits the whole situations section and its navigation link; default seven-item page retains section order."
+    },
+    {
+      "files": [
+        "src/components/Situations.jsx"
+      ],
+      "change": "Built-in cards have stable IDs. Selection follows ID across reorder/removal; missing selected card falls back to first remaining card. Empty data clears selection; repopulation selects first card. Initial populated selection remains second card where available. ID-less custom records retain stable-title fallback."
+    },
+    {
+      "files": [
+        "src/components/Situations.jsx"
+      ],
+      "change": "Preserves up-to-three distinct desktop cards: zero renders nothing, one is static without controls, two render once each with selection controls, three-plus show selected and immediate neighbours. Mobile keeps only selected card visible."
+    },
+    {
+      "files": [
+        "src/components/SituationSolution.jsx",
+        "src/data/situationSolutions.js"
+      ],
+      "change": "Adds supplied approved diet-change solution directly below carousel controls. Other six situations and unapproved/missing mappings omit the panel. Solution follows the same selection; accessible details relationship and live heading announcement; focus stays on controls."
+    },
+    {
+      "files": [
+        "src/styles/layout/_situation-solution.css",
+        "src/styles/main.css"
+      ],
+      "change": "Adds cream/olive rounded solution panel, wave and orange accents, responsive three-point icon row and mobile stack; no solution animation or autoplay."
+    },
+    {
+      "files": [
+        "src/App.test.jsx",
+        "src/components/SituationsCarousel.test.jsx",
+        "tests/e2e/situation-solution.spec.js"
+      ],
+      "change": "Adds coverage for empty section/nav, stable identity, removals/reorder/repopulation, approval and solution synchronization, responsive placement, focus, overflow and icon dimensions."
+    },
+    {
+      "files": [
+        "README.md"
+      ],
+      "change": "Documents stable selection and empty/short datasets, supplied-only solution data and publication behavior."
+    }
+  ],
+  "checks": [
+    {
+      "command": "npm test",
+      "result": "passed",
+      "tests": 42,
+      "files": 4,
+      "coverage": "Includes 0/1/2/3+ cards, empty wrapper/section/nav, reorder/removal/repopulation, approval and solution association."
+    },
+    {
+      "command": "npm run build",
+      "result": "passed",
+      "transformedModules": 42
+    },
+    {
+      "command": "npm run test:e2e",
+      "result": "passed",
+      "tests": 16,
+      "coverage": "Existing navigation/carousel/publication and new solution tests at desktop1440x1000, tablet768x1024, mobile375x812; default motion desktop, reduced motion tablet/mobile."
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    }
+  ],
+  "sourceSha256": {
+    "README.md": "96164b598a8aaa36a83c01f7bd1e8ae97ad21bf767d228ad44a2562675366251",
+    "src/App.jsx": "1f61f8add829c4178ca57f98c91f7ad8e512fad8017aaf12f1c65f5dae06064e",
+    "src/App.test.jsx": "a5e0a7f6de47e69eb83178626f6406647c5d5020b029f019713822df09a67785",
+    "src/components/Menu.jsx": "58321b939028c7f2b7bd531f365221719d0ea6b55f55b85185742d627835f0e9",
+    "src/components/Situations.jsx": "ca31409378f1b15affb94ada632b58ad6744b8ec6ff1dab95d7fed76034f7463",
+    "src/components/SituationsCarousel.test.jsx": "e272c9dbe41eb8326700e0a87746ef0ec7f52f206d2dfd7c3f0fd756d9d27759",
+    "src/components/SituationSolution.jsx": "0a3b113250dc24b8d0443730bf36d5c8debe2c0e0aa37eaf5d36a1d870ded0ea",
+    "src/data/situationSolutions.js": "9eb17b1c429044cf600d74de1554babab4cebcfb7556321ba7223c3cab0734a0",
+    "src/styles/main.css": "ed77c04adefb5af44995f24a3d087c6992f7050baeea47819926379d85a05128",
+    "src/styles/layout/_situation-solution.css": "76446708e6b20b19a8a6b957f8c919636c20be5d5757fe94102ce3d3aea91042",
+    "tests/e2e/situation-solution.spec.js": "e29190bc9fbc1e7a77d64729edb9f507aff470b87b9127381c0f706691142a72"
+  },
+  "captureSha256": {
+    "test-results/situation-solution-the-die-b3e57-ws-selection-at-mobile-size/solution-mobile.png": "a1a6c718a32fea4c299f5800db06312073e52b311f13ca7e973bc62901285b00",
+    "test-results/situation-solution-the-die-5fdab-s-selection-at-desktop-size/solution-desktop.png": "7f7ad9448b8c0f6ba9f8c7ae3db7f44b7bcbfd685b4ae6d4f4d8d2e46f6c5c78",
+    "test-results/situation-solution-the-die-2e3c0-ws-selection-at-tablet-size/solution-tablet.png": "c02f1ab5e049beb4b94d20458ef79a78e3059047a8fa42e30f09b1415a4b5862"
+  },
+  "evidenceNotes": [
+    "This report supersedes earlier verification for the current uncommitted source. The 2026-11-28 report remains a historical record of an earlier local iteration.",
+    "Raw captures are ignored, generated artifacts; hashes do not constitute a permanent screenshot archive. Sticky header is hidden only for section capture.",
+    "Empty/short dynamic datasets are verified in unit/component tests; browser tests use the published seven-card dataset. No claim of browser fixtures for every cardinality or full screen-reader audit."
+  ],
+  "remaining": [
+    "Six solution mappings await approved copy.",
+    "Card-click and swipe selection remain outside this implemented work unit.",
+    "No commit, push or integration performed for this work unit."
+  ]
+}
