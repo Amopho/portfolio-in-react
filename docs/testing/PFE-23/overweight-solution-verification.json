@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-07",
+  "branch": "PFE-23_solutions_modelling",
+  "baselineCommit": "48a0d9446380b8b10b1e8e7c0cd011f757962dbf",
+  "status": "Local changes only; not committed or pushed.",
+  "scope": "Add exactly one approved overweight mapping using supplied copy; extend existing focused tests. No presentation component, CSS, state-management or dependency edits.",
+  "focusedDiff": "docs/testing/PFE-23/overweight-solution.diff",
+  "checks": [
+    {
+      "command": "npm test",
+      "status": "passed",
+      "tests": 42,
+      "testFiles": 4
+    },
+    {
+      "command": "npm run build",
+      "status": "passed",
+      "transformedModules": 42
+    },
+    {
+      "command": "npm run test:e2e",
+      "status": "passed",
+      "tests": 16,
+      "viewports": [
+        [
+          1440,
+          1000
+        ],
+        [
+          768,
+          1024
+        ],
+        [
+          375,
+          812
+        ]
+      ]
+    },
+    {
+      "command": "git diff --check",
+      "status": "passed"
+    },
+    {
+      "check": "Original diet-change source block is byte-for-byte unchanged",
+      "status": "passed"
+    },
+    {
+      "check": "Only runtime diff is the new data entry",
+      "status": "passed"
+    }
+  ],
+  "verifiedBehavior": [
+    "Selecting overweight through keyboard navigation or its dot shows the supplied title, introduction and three points.",
+    "Switching back to diet-change restores the original solution; only one solution panel exists at a time.",
+    "All five unmapped built-in situations render no solution panel; existing unit test also verifies unapproved and missing mapping suppression.",
+    "Existing seven-card navigation/wraparound/centred window, empty/one/two-card behavior, stable-ID selection and publication tests pass.",
+    "Keyboard focus stays on its carousel control; selected card details reference the matching solution.",
+    "No horizontal page overflow at tested widths. Desktop/tablet/mobile captures visually reviewed. Presentation remains unchanged."
+  ],
+  "testAdjustment": "First browser run had 15 passes and one failure from sequential viewport-relative placement measurements during smooth scrolling. Test now measures all relevant positions together in document coordinates. Final full suite: 16 passes. No runtime workaround introduced.",
+  "sourceSha256": {
+    "src/data/situationSolutions.js": "d14bad65f556e142c2dbfdacecc52fab838238460f2f2d1eca733f39f0bb6162",
+    "src/components/SituationsCarousel.test.jsx": "f19049d22d45a148ad9454330f80b1dd6bbe9b7cdf8e3f8850a9317030c42c59",
+    "tests/e2e/situation-solution.spec.js": "d6b79828e22e10766206f46f90b196a8132ce6a894828fe09ba351bca6d1e883"
+  },
+  "captureSha256": {
+    "test-results/situation-solution-approve-c623b-w-selection-at-desktop-size/overweight-desktop.png": "706caf57dfedbc2e2f61a9af7621b904b1a408a01799d05bdedfcc3943c9c0b6",
+    "test-results/situation-solution-approve-7963c-ow-selection-at-tablet-size/overweight-tablet.png": "f81ec973ad0300d0a42b189db9fddc91235d82105d184e5f74c01509b3852711",
+    "test-results/situation-solution-approve-ecab6-ow-selection-at-mobile-size/overweight-mobile.png": "5e8417c6c652d85f3c18067ef16c732e2e3fd4b7a591a4d503cb45b8a6826b6d"
+  },
+  "evidenceLimits": "Generated screenshots remain ignored test artifacts; this report records hashes, not a permanent raw-image archive. Browser tests are Chromium; this is not a full screen-reader audit. Section screenshots hide the sticky header only during capture.",
+  "remaining": "Five built-in situations have no approved solution mapping. Existing card-click/swipe work is outside this increment."
+}

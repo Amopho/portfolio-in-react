@@ -1,0 +1,140 @@
+diff --git a/src/components/SituationsCarousel.test.jsx b/src/components/SituationsCarousel.test.jsx
+index 5acff20..93e7770 100644
+--- a/src/components/SituationsCarousel.test.jsx
++++ b/src/components/SituationsCarousel.test.jsx
+@@ -13 +13 @@ afterEach(cleanup);
+-test("the supplied solution follows the selected situation and is absent for other cards", () => {
++test("approved solutions switch with selection and unmapped cards hide the panel", () => {
+@@ -37,0 +38,34 @@ test("the supplied solution follows the selected situation and is absent for oth
++  const overweightPanel = screen.getByRole("region", {
++    name: "Schritt für Schritt zum Wohlfühlgewicht",
++  });
++  expect(
++    overweightPanel.querySelector(".solution-introduction").textContent,
++  ).toBe(
++    "Gemeinsam analysieren wir die aktuelle Fütterung, den Energiebedarf und die Körperkondition deines Hundes. Daraus entwickeln wir einen individuellen Fütterungsplan.",
++  );
++  expect(
++    Array.from(
++      overweightPanel.querySelectorAll("li"),
++      (point) => point.textContent,
++    ),
++  ).toEqual([
++    "Ein individueller Fütterungsplan",
++    "Bedarfsgerechte Energie- und Nährstoffversorgung",
++    "Fortschritte anhand der Körperkondition beurteilen",
++  ]);
++  expect(
++    container.querySelector(".selected").getAttribute("aria-details"),
++  ).toBe("solution-overweight");
++  expect(container.querySelectorAll(".situation-solution")).toHaveLength(1);
++  fireEvent.click(screen.getByRole("button", { name: "Vorherige Situation" }));
++  expect(
++    screen
++      .getByRole("region", { name: "Entspannt zur neuen Fütterung" })
++      .querySelector(".solution-introduction").textContent,
++  ).toBe(
++    "Wir begleiten dich bei der Umstellung – gut geplant, stressfrei und passend für deinen Hund.",
++  );
++  fireEvent.click(
++    screen.getByRole("button", { name: "Situation 6", exact: true }),
++  );
++  expect(container.querySelector(".situation-solution")).toBeNull();
+diff --git a/src/data/situationSolutions.js b/src/data/situationSolutions.js
+index 2496a05..c4a56e6 100644
+--- a/src/data/situationSolutions.js
++++ b/src/data/situationSolutions.js
+@@ -13,0 +14,11 @@ export const situationSolutions = {
++  overweight: {
++    approved: true,
++    title: "Schritt für Schritt zum Wohlfühlgewicht",
++    introduction:
++      "Gemeinsam analysieren wir die aktuelle Fütterung, den Energiebedarf und die Körperkondition deines Hundes. Daraus entwickeln wir einen individuellen Fütterungsplan.",
++    points: [
++      "Ein individueller Fütterungsplan",
++      "Bedarfsgerechte Energie- und Nährstoffversorgung",
++      "Fortschritte anhand der Körperkondition beurteilen",
++    ],
++  },
+diff --git a/tests/e2e/situation-solution.spec.js b/tests/e2e/situation-solution.spec.js
+index 45d7da5..a666755 100644
+--- a/tests/e2e/situation-solution.spec.js
++++ b/tests/e2e/situation-solution.spec.js
+@@ -8 +8 @@ for (const [name, width, height] of [
+-  test(`the diet-change solution follows selection at ${name} size`, async ({
++  test(`approved solutions follow selection at ${name} size`, async ({
+@@ -32,5 +32,12 @@ for (const [name, width, height] of [
+-    const dots = await page.locator(".carousel-dots").boundingBox();
+-    const solution = await panel.boundingBox();
+-    const outcomes = await page.locator("#values").boundingBox();
+-    expect(solution.y).toBeGreaterThan(dots.y + dots.height);
+-    expect(outcomes.y).toBeGreaterThan(solution.y + solution.height);
++    // Measure together in document coordinates: focus can trigger smooth scrolling.
++    const [dots, solution, outcomes] = await page.evaluate(() =>
++      [".carousel-dots", "#solution-diet-change", "#values"].map((selector) => {
++        const rect = document.querySelector(selector).getBoundingClientRect();
++        return {
++          top: rect.top + window.scrollY,
++          bottom: rect.bottom + window.scrollY,
++        };
++      }),
++    );
++    expect(solution.top).toBeGreaterThan(dots.bottom);
++    expect(outcomes.top).toBeGreaterThan(solution.bottom);
+@@ -45,7 +52,5 @@ for (const [name, width, height] of [
+-    await page
+-      .locator("#situations")
+-      .screenshot({
+-        path: testInfo.outputPath(`solution-${name}.png`),
+-        animations: "disabled",
+-        style: ".portfolio-header { visibility: hidden; }",
+-      });
++    await page.locator("#situations").screenshot({
++      path: testInfo.outputPath(`solution-${name}.png`),
++      animations: "disabled",
++      style: ".portfolio-header { visibility: hidden; }",
++    });
+@@ -57,0 +63,29 @@ for (const [name, width, height] of [
++    const overweightPanel = page.getByRole("region", {
++      name: "Schritt für Schritt zum Wohlfühlgewicht",
++    });
++    await expect(overweightPanel).toBeVisible();
++    await expect(page.locator(".situation-solution")).toHaveCount(1);
++    await expect(overweightPanel.locator(".solution-introduction")).toHaveText(
++      "Gemeinsam analysieren wir die aktuelle Fütterung, den Energiebedarf und die Körperkondition deines Hundes. Daraus entwickeln wir einen individuellen Fütterungsplan.",
++    );
++    await expect(overweightPanel.locator("li")).toHaveText([
++      "Ein individueller Fütterungsplan",
++      "Bedarfsgerechte Energie- und Nährstoffversorgung",
++      "Fortschritte anhand der Körperkondition beurteilen",
++    ]);
++    await expect(page.locator(".situation-card.selected")).toHaveAttribute(
++      "aria-details",
++      "solution-overweight",
++    );
++    expect(
++      await page.evaluate(() => document.documentElement.scrollWidth),
++    ).toBeLessThanOrEqual(width);
++    await page.locator("#situations").screenshot({
++      path: testInfo.outputPath(`overweight-${name}.png`),
++      animations: "disabled",
++      style: ".portfolio-header { visibility: hidden; }",
++    });
++    await testInfo.attach(`${name} overweight solution`, {
++      path: testInfo.outputPath(`overweight-${name}.png`),
++      contentType: "image/png",
++    });
+@@ -61 +95,9 @@ for (const [name, width, height] of [
+-    for (const index of [1, 2, 3, 5, 6, 7]) {
++    await expect(overweightPanel).toHaveCount(0);
++    await expect(panel.locator(".solution-introduction")).toHaveText(
++      "Wir begleiten dich bei der Umstellung – gut geplant, stressfrei und passend für deinen Hund.",
++    );
++    await page
++      .getByRole("button", { name: "Situation 5", exact: true })
++      .click();
++    await expect(overweightPanel).toBeVisible();
++    for (const index of [1, 2, 3, 6, 7]) {
+@@ -65 +107 @@ for (const [name, width, height] of [
+-      await expect(panel).toHaveCount(0);
++      await expect(page.locator(".situation-solution")).toHaveCount(0);

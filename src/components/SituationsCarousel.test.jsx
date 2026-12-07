@@ -10,7 +10,7 @@ const items = (count) =>
   }));
 afterEach(cleanup);
 
-test("the supplied solution follows the selected situation and is absent for other cards", () => {
+test("approved solutions switch with selection and unmapped cards hide the panel", () => {
   const { container } = render(<SituationsCarousel />);
   expect(
     screen.queryByRole("region", { name: "Entspannt zur neuen Fütterung" }),
@@ -35,6 +35,40 @@ test("the supplied solution follows the selected situation and is absent for oth
   expect(
     screen.queryByRole("region", { name: "Entspannt zur neuen Fütterung" }),
   ).toBeNull();
+  const overweightPanel = screen.getByRole("region", {
+    name: "Schritt für Schritt zum Wohlfühlgewicht",
+  });
+  expect(
+    overweightPanel.querySelector(".solution-introduction").textContent,
+  ).toBe(
+    "Gemeinsam analysieren wir die aktuelle Fütterung, den Energiebedarf und die Körperkondition deines Hundes. Daraus entwickeln wir einen individuellen Fütterungsplan.",
+  );
+  expect(
+    Array.from(
+      overweightPanel.querySelectorAll("li"),
+      (point) => point.textContent,
+    ),
+  ).toEqual([
+    "Ein individueller Fütterungsplan",
+    "Bedarfsgerechte Energie- und Nährstoffversorgung",
+    "Fortschritte anhand der Körperkondition beurteilen",
+  ]);
+  expect(
+    container.querySelector(".selected").getAttribute("aria-details"),
+  ).toBe("solution-overweight");
+  expect(container.querySelectorAll(".situation-solution")).toHaveLength(1);
+  fireEvent.click(screen.getByRole("button", { name: "Vorherige Situation" }));
+  expect(
+    screen
+      .getByRole("region", { name: "Entspannt zur neuen Fütterung" })
+      .querySelector(".solution-introduction").textContent,
+  ).toBe(
+    "Wir begleiten dich bei der Umstellung – gut geplant, stressfrei und passend für deinen Hund.",
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: "Situation 6", exact: true }),
+  );
+  expect(container.querySelector(".situation-solution")).toBeNull();
 });
 
 test("solutions use stable IDs with reordered short datasets and require approval", () => {
