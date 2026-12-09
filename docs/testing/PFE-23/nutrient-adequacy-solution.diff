@@ -1,0 +1,273 @@
+diff --git a/src/components/SituationsCarousel.test.jsx b/src/components/SituationsCarousel.test.jsx
+index 93e7770..0c0f126 100644
+--- a/src/components/SituationsCarousel.test.jsx
++++ b/src/components/SituationsCarousel.test.jsx
+@@ -14,0 +15,21 @@ test("approved solutions switch with selection and unmapped cards hide the panel
++  const adequacyPanel = screen.getByRole("region", {
++    name: "Mit Sicherheit ausgewogen füttern",
++  });
++  expect(container.querySelector(".selected h3").textContent).toBe(
++    "Du möchtest sicher sein,",
++  );
++  expect(
++    adequacyPanel.querySelector(".solution-introduction").textContent,
++  ).toBe(
++    "Gemeinsam prüfen wir, ob die aktuelle Fütterung den individuellen Energie- und Nährstoffbedarf deines Hundes deckt. Du erfährst, wo Anpassungen sinnvoll sind und warum.",
++  );
++  expect(
++    Array.from(
++      adequacyPanel.querySelectorAll("li"),
++      (point) => point.textContent,
++    ),
++  ).toEqual([
++    "Analyse der aktuellen Futterration",
++    "Abgleich von Nährstoffbedarf und Versorgung",
++    "Verständliche Empfehlungen für den Alltag",
++  ]);
+@@ -71,0 +93,23 @@ test("approved solutions switch with selection and unmapped cards hide the panel
++  // Repeat transitions between all approved records; state remains owned by the carousel.
++  for (const [number, id, title] of [
++    [2, "nutrient-adequacy", "Mit Sicherheit ausgewogen füttern"],
++    [4, "diet-change", "Entspannt zur neuen Fütterung"],
++    [5, "overweight", "Schritt für Schritt zum Wohlfühlgewicht"],
++    [2, "nutrient-adequacy", "Mit Sicherheit ausgewogen füttern"],
++  ]) {
++    fireEvent.click(
++      screen.getByRole("button", { name: `Situation ${number}`, exact: true }),
++    );
++    const activePanel = screen.getByRole("region", { name: title });
++    expect(container.querySelectorAll(".situation-solution")).toHaveLength(1);
++    expect(activePanel.id).toBe(`solution-${id}`);
++    expect(
++      container.querySelector(".selected").getAttribute("aria-details"),
++    ).toBe(activePanel.id);
++  }
++  for (const number of [1, 3, 6, 7]) {
++    fireEvent.click(
++      screen.getByRole("button", { name: `Situation ${number}`, exact: true }),
++    );
++    expect(container.querySelector(".situation-solution")).toBeNull();
++  }
+diff --git a/src/data/situationSolutions.js b/src/data/situationSolutions.js
+index c4a56e6..d1502c9 100644
+--- a/src/data/situationSolutions.js
++++ b/src/data/situationSolutions.js
+@@ -24,0 +25,11 @@ export const situationSolutions = {
++  "nutrient-adequacy": {
++    approved: true,
++    title: "Mit Sicherheit ausgewogen füttern",
++    introduction:
++      "Gemeinsam prüfen wir, ob die aktuelle Fütterung den individuellen Energie- und Nährstoffbedarf deines Hundes deckt. Du erfährst, wo Anpassungen sinnvoll sind und warum.",
++    points: [
++      "Analyse der aktuellen Futterration",
++      "Abgleich von Nährstoffbedarf und Versorgung",
++      "Verständliche Empfehlungen für den Alltag",
++    ],
++  },
+diff --git a/tests/e2e/situation-solution.spec.js b/tests/e2e/situation-solution.spec.js
+index a666755..92d330b 100644
+--- a/tests/e2e/situation-solution.spec.js
++++ b/tests/e2e/situation-solution.spec.js
+@@ -1,0 +2,7 @@ import { test, expect } from "@playwright/test";
++import { situationSolutions } from "../../src/data/situationSolutions";
++
++const approvedCases = [
++  [2, "nutrient-adequacy", "Mit Sicherheit ausgewogen füttern"],
++  [4, "diet-change", "Entspannt zur neuen Fütterung"],
++  [5, "overweight", "Schritt für Schritt zum Wohlfühlgewicht"],
++];
+@@ -14,37 +21,7 @@ for (const [name, width, height] of [
+-    const panel = page.getByRole("region", {
+-      name: "Entspannt zur neuen Fütterung",
+-    });
+-    await expect(panel).toHaveCount(0);
+-    const dot = page.getByRole("button", { name: "Situation 4", exact: true });
+-    await dot.focus();
+-    await dot.press("Enter");
+-    await expect(dot).toBeFocused();
+-    await expect(panel).toBeVisible();
+-    await expect(panel.locator("li")).toHaveText([
+-      "Ein klarer Umstellungsplan",
+-      "Bedarfsgerecht und ausgewogen",
+-      "Alltagstauglich und mit Freude",
+-    ]);
+-    await expect(page.locator(".situation-card.selected")).toHaveAttribute(
+-      "aria-details",
+-      "solution-diet-change",
+-    );
+-    // Measure together in document coordinates: focus can trigger smooth scrolling.
+-    const [dots, solution, outcomes] = await page.evaluate(() =>
+-      [".carousel-dots", "#solution-diet-change", "#values"].map((selector) => {
+-        const rect = document.querySelector(selector).getBoundingClientRect();
+-        return {
+-          top: rect.top + window.scrollY,
+-          bottom: rect.bottom + window.scrollY,
+-        };
+-      }),
+-    );
+-    expect(solution.top).toBeGreaterThan(dots.bottom);
+-    expect(outcomes.top).toBeGreaterThan(solution.bottom);
+-    expect(
+-      await page.evaluate(() => document.documentElement.scrollWidth),
+-    ).toBeLessThanOrEqual(width);
+-    for (const icon of await panel.locator(".solution-icon").all()) {
+-      const box = await icon.boundingBox();
+-      expect(box.width).toBe(box.height);
+-    }
++    // Existing initial selection is situation 2; it now has approved content.
++    await expect(
++      page.getByRole("button", { name: "Situation 2", exact: true }),
++    ).toHaveAttribute("aria-pressed", "true");
++    await expect(
++      page.getByRole("region", { name: approvedCases[0][2] }),
++    ).toBeVisible();
+@@ -52,41 +29,84 @@ for (const [name, width, height] of [
+-    await page.locator("#situations").screenshot({
+-      path: testInfo.outputPath(`solution-${name}.png`),
+-      animations: "disabled",
+-      style: ".portfolio-header { visibility: hidden; }",
+-    });
+-    await testInfo.attach(`${name} solution`, {
+-      path: testInfo.outputPath(`solution-${name}.png`),
+-      contentType: "image/png",
+-    });
+-    await dot.press("ArrowRight");
+-    await expect(panel).toHaveCount(0);
+-    const overweightPanel = page.getByRole("region", {
+-      name: "Schritt für Schritt zum Wohlfühlgewicht",
+-    });
+-    await expect(overweightPanel).toBeVisible();
+-    await expect(page.locator(".situation-solution")).toHaveCount(1);
+-    await expect(overweightPanel.locator(".solution-introduction")).toHaveText(
+-      "Gemeinsam analysieren wir die aktuelle Fütterung, den Energiebedarf und die Körperkondition deines Hundes. Daraus entwickeln wir einen individuellen Fütterungsplan.",
+-    );
+-    await expect(overweightPanel.locator("li")).toHaveText([
+-      "Ein individueller Fütterungsplan",
+-      "Bedarfsgerechte Energie- und Nährstoffversorgung",
+-      "Fortschritte anhand der Körperkondition beurteilen",
+-    ]);
+-    await expect(page.locator(".situation-card.selected")).toHaveAttribute(
+-      "aria-details",
+-      "solution-overweight",
+-    );
+-    expect(
+-      await page.evaluate(() => document.documentElement.scrollWidth),
+-    ).toBeLessThanOrEqual(width);
+-    await page.locator("#situations").screenshot({
+-      path: testInfo.outputPath(`overweight-${name}.png`),
+-      animations: "disabled",
+-      style: ".portfolio-header { visibility: hidden; }",
+-    });
+-    await testInfo.attach(`${name} overweight solution`, {
+-      path: testInfo.outputPath(`overweight-${name}.png`),
+-      contentType: "image/png",
+-    });
+-    await expect(dot).toBeFocused();
++
++    for (const [number, id, title] of approvedCases) {
++      const dot = page.getByRole("button", {
++        name: `Situation ${number}`,
++        exact: true,
++      });
++      await dot.focus();
++      await dot.press("Enter");
++      await expect(dot).toBeFocused();
++      const panel = page.getByRole("region", { name: title });
++      await expect(panel).toBeVisible();
++      await expect(page.locator(".situation-solution")).toHaveCount(1);
++      await expect(panel.locator(".solution-introduction")).toHaveText(
++        situationSolutions[id].introduction,
++      );
++      await expect(panel.locator("li")).toHaveText(
++        situationSolutions[id].points,
++      );
++      await expect(page.locator(".situation-card.selected")).toHaveAttribute(
++        "aria-details",
++        `solution-${id}`,
++      );
++      // Measure together: focus may trigger smooth scrolling between measurements.
++      const [dots, solution, outcomes] = await page.evaluate(
++        (panelId) =>
++          [".carousel-dots", `#${panelId}`, "#values"].map((selector) => {
++            const rect = document
++              .querySelector(selector)
++              .getBoundingClientRect();
++            return {
++              top: rect.top + window.scrollY,
++              bottom: rect.bottom + window.scrollY,
++            };
++          }),
++        `solution-${id}`,
++      );
++      expect(solution.top).toBeGreaterThan(dots.bottom);
++      expect(outcomes.top).toBeGreaterThan(solution.bottom);
++      expect(
++        await page.evaluate(() => document.documentElement.scrollWidth),
++      ).toBeLessThanOrEqual(width);
++      for (const icon of await panel.locator(".solution-icon").all()) {
++        const box = await icon.boundingBox();
++        expect(box.width).toBe(box.height);
++      }
++      if (id === "nutrient-adequacy") {
++        const fit = await panel.evaluate((section) => {
++          const bounds = section.getBoundingClientRect();
++          return Array.from(
++            section.querySelectorAll(
++              ".solution-title, .solution-introduction, .solution-points h4",
++            ),
++            (el) => {
++              const rect = el.getBoundingClientRect();
++              const range = document.createRange();
++              range.selectNodeContents(el);
++              const text = range.getBoundingClientRect();
++              // Check text bounds, not decorative underline pseudo-element overflow.
++              return {
++                label: el.textContent,
++                fits:
++                  text.left >= bounds.left - 1 &&
++                  text.right <= bounds.right + 1 &&
++                  text.top >= bounds.top - 1 &&
++                  text.bottom <= bounds.bottom + 1 &&
++                  text.left >= rect.left - 1 &&
++                  text.right <= rect.right + 1,
++              };
++            },
++          );
++        });
++        expect(fit.filter(({ fits }) => !fits)).toEqual([]);
++      }
++      await page.locator("#situations").screenshot({
++        path: testInfo.outputPath(`${id}-${name}.png`),
++        animations: "disabled",
++        style: ".portfolio-header { visibility: hidden; }",
++      });
++      await testInfo.attach(`${name} ${id} solution`, {
++        path: testInfo.outputPath(`${id}-${name}.png`),
++        contentType: "image/png",
++      });
++    }
++    const dot = page.getByRole("button", { name: "Situation 5", exact: true });
+@@ -94,5 +114,8 @@ for (const [name, width, height] of [
+-    await expect(panel).toBeVisible();
+-    await expect(overweightPanel).toHaveCount(0);
+-    await expect(panel.locator(".solution-introduction")).toHaveText(
+-      "Wir begleiten dich bei der Umstellung – gut geplant, stressfrei und passend für deinen Hund.",
+-    );
++    await expect(
++      page.getByRole("region", { name: approvedCases[1][2] }),
++    ).toBeVisible();
++    await expect(dot).toBeFocused();
++    await dot.press("ArrowRight");
++    await expect(
++      page.getByRole("region", { name: approvedCases[2][2] }),
++    ).toBeVisible();
+@@ -100 +123 @@ for (const [name, width, height] of [
+-      .getByRole("button", { name: "Situation 5", exact: true })
++      .getByRole("button", { name: "Situation 2", exact: true })
+@@ -102,2 +125,4 @@ for (const [name, width, height] of [
+-    await expect(overweightPanel).toBeVisible();
+-    for (const index of [1, 2, 3, 6, 7]) {
++    await expect(
++      page.getByRole("region", { name: approvedCases[0][2] }),
++    ).toBeVisible();
++    for (const index of [1, 3, 6, 7]) {

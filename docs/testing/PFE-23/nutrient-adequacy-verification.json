@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-09",
+  "initialRepositoryStatus": {
+    "branch": "PFE-23_solutions_modelling",
+    "commit": "7d017325dac2862a4b14186c294b4d2b935eb4f2",
+    "workingTree": "clean",
+    "aheadOfRemoteTrackingBranch": 3,
+    "remoteRefNotFetched": true
+  },
+  "status": "Uncommitted, not pushed; awaiting review.",
+  "modifiedSourceAndTestFiles": [
+    "src/data/situationSolutions.js",
+    "src/components/SituationsCarousel.test.jsx",
+    "tests/e2e/situation-solution.spec.js"
+  ],
+  "runtimeDiff": "Add one approved nutrient-adequacy mapping with exact supplied title, introduction and three points. Original diet-change and overweight source blocks are byte-for-byte unchanged.",
+  "testDiff": "Extend existing unit switching test and parameterize the existing responsive browser test over all three approved cases; verify content, details links, focus, unmapped hiding and text fit.",
+  "documentation": [
+    "docs/testing/PFE-23/CHANGELOG.md",
+    "docs/testing/PFE-23/nutrient-adequacy-solution.diff",
+    "docs/testing/PFE-23/nutrient-adequacy-verification.json"
+  ],
+  "verification": [
+    {
+      "command": "npm test",
+      "status": "passed",
+      "tests": 42,
+      "testFiles": 4
+    },
+    {
+      "command": "npm run build",
+      "status": "passed",
+      "transformedModules": 42
+    },
+    {
+      "command": "npm run test:e2e -- tests/e2e/situation-solution.spec.js",
+      "status": "passed",
+      "tests": 3
+    },
+    {
+      "command": "npm run test:e2e",
+      "status": "passed",
+      "tests": 16,
+      "note": "Final full suite after correcting the text-fit assertion."
+    },
+    {
+      "command": "git diff --check",
+      "status": "passed"
+    }
+  ],
+  "behaviorVerified": [
+    "Existing initial second-card selection remains nutrient-adequacy; the panel now appears on load because this card has approved content.",
+    "Correct content and exactly one panel when switching between nutrient-adequacy, diet-change and overweight; returning to nutrient-adequacy works.",
+    "All four unmapped built-in situations hide the panel; existing missing/unapproved mapping test passes.",
+    "Navigation, keyboard, wraparound, three-card neighbours, empty/one/two inputs and stable-ID removal/reorder tests pass.",
+    "Text fits existing solution panel and text elements; no page overflow at 1440x1000, 768x1024 and 375x812. Captures visually reviewed.",
+    "Existing three positional icons and responsive presentation are reused without edits."
+  ],
+  "unexpectedFindings": [
+    "First full browser run: 13 passed and 3 failed in the newly added fit assertion. Element scroll dimensions included decorative underline overflow. Revised test measures actual text bounds with Range rather than treating decoration as clipping. Focused 3 tests and final full 16 tests passed; no runtime/CSS workaround."
+  ],
+  "architecture": "No blocker. Application change is data-only. No rendering, CSS, state-management, dependency or abstraction changes.",
+  "coverage": {
+    "approved": [
+      "diet-change",
+      "overweight",
+      "nutrient-adequacy"
+    ],
+    "withoutSolution": [
+      "nutrition-overwhelm",
+      "support-health",
+      "selective-feeding",
+      "new-dog"
+    ],
+    "approvedCount": 3,
+    "total": 7
+  },
+  "sourceSha256": {
+    "src/data/situationSolutions.js": "0428826679dce5cc26246d3accfdee96013f88b9daedb5472ca29359f618c7ea",
+    "src/components/SituationsCarousel.test.jsx": "0a6ba5ca638dcdebed3d2f9b3687d2f2394de0db28ef1e2a6362e4dd14eedee7",
+    "tests/e2e/situation-solution.spec.js": "7e047dc25734930c8e000808d14124424492d77185e8080db477e5e807986ac6"
+  },
+  "captureSha256": {
+    "test-results/situation-solution-approve-c623b-w-selection-at-desktop-size/nutrient-adequacy-desktop.png": "1fc1e7d3ee5c22ac11bafa071b6ceff3c5bfa3b7e59ccb6cf7ba263a4ecf2a98",
+    "test-results/situation-solution-approve-7963c-ow-selection-at-tablet-size/nutrient-adequacy-tablet.png": "58b1d0cbb4710fd0ab825d0554d63b0962f20c726eb30eb76d79e4319694b600",
+    "test-results/situation-solution-approve-ecab6-ow-selection-at-mobile-size/nutrient-adequacy-mobile.png": "5fcaa34104641f02d886d4c9d781ea9a2548f35cc80ffe437db525e1342c5a0a"
+  },
+  "evidenceLimits": "Chromium at the three stated widths; no claim of exhaustive browser/screen-reader coverage. Generated raw screenshots are ignored test artifacts; report stores hashes. Sticky header hidden only during section captures.",
+  "suggestedCommitMessage": "PFE-23: Add approved nutrient adequacy solution mapping"
+}

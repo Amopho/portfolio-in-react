@@ -6,6 +6,34 @@ Record each reviewed increment here with its behavior, exact approved content,
 affected files, verification and commit status. Earlier verification reports are
 historical snapshots; use the report linked from the relevant entry.
 
+## Third solution — approved for commit, 2026-12-09
+
+Initial state: clean `PFE-23_solutions_modelling` at `7d01732`, three commits
+ahead of its remote-tracking ref. User approved this increment for commit;
+this entry accompanies that commit. Verification artifacts retain the pre-commit
+review snapshot. No push is included.
+
+- Added approved `nutrient-adequacy` content: **Mit Sicherheit ausgewogen füttern**.
+- Introduction: Gemeinsam prüfen wir, ob die aktuelle Fütterung den individuellen
+  Energie- und Nährstoffbedarf deines Hundes deckt. Du erfährst, wo Anpassungen
+  sinnvoll sind und warum.
+- Points: Analyse der aktuellen Futterration; Abgleich von Nährstoffbedarf und
+  Versorgung; Verständliche Empfehlungen für den Alltag.
+- Only runtime edit: `src/data/situationSolutions.js`. Both prior entries are
+  byte-for-byte unchanged. No presentation, CSS, state or dependency changes.
+- Extended the existing unit switching test and parameterized the browser test
+  across the three approved mappings, with checks for hiding, focus and text fit.
+- Initial selection is still situation 2; its solution now appears on page load.
+- Verified 42 unit tests, production build and final 16 browser tests. Reviewed
+  desktop/tablet/mobile captures; no new content overflow or clipping observed.
+- New fit assertion initially counted decorative underline overflow; corrected to
+  check text bounds. No application workaround. No architectural blocker.
+- Coverage: three approved solutions out of seven; four remain without content.
+
+Evidence: [focused diff](nutrient-adequacy-solution.diff) and
+[verification report](nutrient-adequacy-verification.json).
+Suggested commit: `PFE-23: Add approved nutrient adequacy solution mapping`.
+
 ## Second solution — approved for commit, 2026-12-07
 
 User review: confirmed working and approved for commit. This entry accompanies
@@ -104,8 +132,8 @@ Verification at that increment: 37 unit tests, 13 browser tests and build passed
 
 ## Remaining work
 
-- Approved solution copy for `nutrition-overwhelm`, `nutrient-adequacy`,
-  `support-health`, `selective-feeding` and `new-dog`.
+- Approved solution copy for `nutrition-overwhelm`, `support-health`,
+  `selective-feeding` and `new-dog`.
 - Card-click and swipe selection, as required by the wider PFE-23 ticket.
 - Final ticket verification and integration into `website-rebuild` remain
   separate actions.

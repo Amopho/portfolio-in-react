@@ -12,6 +12,27 @@ afterEach(cleanup);
 
 test("approved solutions switch with selection and unmapped cards hide the panel", () => {
   const { container } = render(<SituationsCarousel />);
+  const adequacyPanel = screen.getByRole("region", {
+    name: "Mit Sicherheit ausgewogen füttern",
+  });
+  expect(container.querySelector(".selected h3").textContent).toBe(
+    "Du möchtest sicher sein,",
+  );
+  expect(
+    adequacyPanel.querySelector(".solution-introduction").textContent,
+  ).toBe(
+    "Gemeinsam prüfen wir, ob die aktuelle Fütterung den individuellen Energie- und Nährstoffbedarf deines Hundes deckt. Du erfährst, wo Anpassungen sinnvoll sind und warum.",
+  );
+  expect(
+    Array.from(
+      adequacyPanel.querySelectorAll("li"),
+      (point) => point.textContent,
+    ),
+  ).toEqual([
+    "Analyse der aktuellen Futterration",
+    "Abgleich von Nährstoffbedarf und Versorgung",
+    "Verständliche Empfehlungen für den Alltag",
+  ]);
   expect(
     screen.queryByRole("region", { name: "Entspannt zur neuen Fütterung" }),
   ).toBeNull();
@@ -69,6 +90,29 @@ test("approved solutions switch with selection and unmapped cards hide the panel
     screen.getByRole("button", { name: "Situation 6", exact: true }),
   );
   expect(container.querySelector(".situation-solution")).toBeNull();
+  // Repeat transitions between all approved records; state remains owned by the carousel.
+  for (const [number, id, title] of [
+    [2, "nutrient-adequacy", "Mit Sicherheit ausgewogen füttern"],
+    [4, "diet-change", "Entspannt zur neuen Fütterung"],
+    [5, "overweight", "Schritt für Schritt zum Wohlfühlgewicht"],
+    [2, "nutrient-adequacy", "Mit Sicherheit ausgewogen füttern"],
+  ]) {
+    fireEvent.click(
+      screen.getByRole("button", { name: `Situation ${number}`, exact: true }),
+    );
+    const activePanel = screen.getByRole("region", { name: title });
+    expect(container.querySelectorAll(".situation-solution")).toHaveLength(1);
+    expect(activePanel.id).toBe(`solution-${id}`);
+    expect(
+      container.querySelector(".selected").getAttribute("aria-details"),
+    ).toBe(activePanel.id);
+  }
+  for (const number of [1, 3, 6, 7]) {
+    fireEvent.click(
+      screen.getByRole("button", { name: `Situation ${number}`, exact: true }),
+    );
+    expect(container.querySelector(".situation-solution")).toBeNull();
+  }
 });
 
 test("solutions use stable IDs with reordered short datasets and require approval", () => {

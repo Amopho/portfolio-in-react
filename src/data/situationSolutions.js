@@ -22,4 +22,15 @@ export const situationSolutions = {
       "Fortschritte anhand der Körperkondition beurteilen",
     ],
   },
+  "nutrient-adequacy": {
+    approved: true,
+    title: "Mit Sicherheit ausgewogen füttern",
+    introduction:
+      "Gemeinsam prüfen wir, ob die aktuelle Fütterung den individuellen Energie- und Nährstoffbedarf deines Hundes deckt. Du erfährst, wo Anpassungen sinnvoll sind und warum.",
+    points: [
+      "Analyse der aktuellen Futterration",
+      "Abgleich von Nährstoffbedarf und Versorgung",
+      "Verständliche Empfehlungen für den Alltag",
+    ],
+  },
 };
