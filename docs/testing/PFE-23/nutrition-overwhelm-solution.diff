@@ -1,0 +1,70 @@
+diff --git a/src/components/SituationsCarousel.test.jsx b/src/components/SituationsCarousel.test.jsx
+index 0c0f126..18050c2 100644
+--- a/src/components/SituationsCarousel.test.jsx
++++ b/src/components/SituationsCarousel.test.jsx
+@@ -97,0 +98 @@ test("approved solutions switch with selection and unmapped cards hide the panel
++    [1, "nutrition-overwhelm", "Klarheit im Futterdschungel"],
+@@ -105,0 +107,17 @@ test("approved solutions switch with selection and unmapped cards hide the panel
++    if (id === "nutrition-overwhelm") {
++      expect(
++        activePanel.querySelector(".solution-introduction").textContent,
++      ).toBe(
++        "Gemeinsam bringen wir Ordnung in die Vielfalt der Ernährungsempfehlungen. Auf wissenschaftlicher Grundlage zeige ich dir, worauf es bei der Ernährung deines Hundes wirklich ankommt.",
++      );
++      expect(
++        Array.from(
++          activePanel.querySelectorAll("li"),
++          (point) => point.textContent,
++        ),
++      ).toEqual([
++        "Orientierung statt widersprüchlicher Empfehlungen",
++        "Wissenschaftlich fundierte Einordnung",
++        "Klare Entscheidungen für deinen Fütterungsalltag",
++      ]);
++    }
+@@ -110 +128 @@ test("approved solutions switch with selection and unmapped cards hide the panel
+-  for (const number of [1, 3, 6, 7]) {
++  for (const number of [3, 6, 7]) {
+diff --git a/src/data/situationSolutions.js b/src/data/situationSolutions.js
+index d1502c9..c6d13a5 100644
+--- a/src/data/situationSolutions.js
++++ b/src/data/situationSolutions.js
+@@ -35,0 +36,11 @@ export const situationSolutions = {
++  "nutrition-overwhelm": {
++    approved: true,
++    title: "Klarheit im Futterdschungel",
++    introduction:
++      "Gemeinsam bringen wir Ordnung in die Vielfalt der Ernährungsempfehlungen. Auf wissenschaftlicher Grundlage zeige ich dir, worauf es bei der Ernährung deines Hundes wirklich ankommt.",
++    points: [
++      "Orientierung statt widersprüchlicher Empfehlungen",
++      "Wissenschaftlich fundierte Einordnung",
++      "Klare Entscheidungen für deinen Fütterungsalltag",
++    ],
++  },
+diff --git a/tests/e2e/situation-solution.spec.js b/tests/e2e/situation-solution.spec.js
+index 92d330b..706706a 100644
+--- a/tests/e2e/situation-solution.spec.js
++++ b/tests/e2e/situation-solution.spec.js
+@@ -7,0 +8 @@ const approvedCases = [
++  [1, "nutrition-overwhelm", "Klarheit im Futterdschungel"],
+@@ -74 +75 @@ for (const [name, width, height] of [
+-      if (id === "nutrient-adequacy") {
++      if (id === "nutrient-adequacy" || id === "nutrition-overwhelm") {
+@@ -112,0 +114 @@ for (const [name, width, height] of [
++    await dot.click();
+@@ -128 +130,14 @@ for (const [name, width, height] of [
+-    for (const index of [1, 3, 6, 7]) {
++    // Wrap backwards from the first approved card to the final, unmapped situation.
++    await page
++      .getByRole("button", { name: "Situation 1", exact: true })
++      .click();
++    await dot.press("ArrowLeft");
++    await expect(
++      page.getByRole("button", { name: "Situation 7", exact: true }),
++    ).toHaveAttribute("aria-pressed", "true");
++    await expect(page.locator(".situation-solution")).toHaveCount(0);
++    await dot.press("ArrowRight");
++    await expect(
++      page.getByRole("region", { name: approvedCases[3][2] }),
++    ).toBeVisible();
++    for (const index of [3, 6, 7]) {

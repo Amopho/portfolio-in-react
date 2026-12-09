@@ -33,4 +33,15 @@ export const situationSolutions = {
       "Verständliche Empfehlungen für den Alltag",
     ],
   },
+  "nutrition-overwhelm": {
+    approved: true,
+    title: "Klarheit im Futterdschungel",
+    introduction:
+      "Gemeinsam bringen wir Ordnung in die Vielfalt der Ernährungsempfehlungen. Auf wissenschaftlicher Grundlage zeige ich dir, worauf es bei der Ernährung deines Hundes wirklich ankommt.",
+    points: [
+      "Orientierung statt widersprüchlicher Empfehlungen",
+      "Wissenschaftlich fundierte Einordnung",
+      "Klare Entscheidungen für deinen Fütterungsalltag",
+    ],
+  },
 };

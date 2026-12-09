@@ -95,6 +95,7 @@ test("approved solutions switch with selection and unmapped cards hide the panel
     [2, "nutrient-adequacy", "Mit Sicherheit ausgewogen füttern"],
     [4, "diet-change", "Entspannt zur neuen Fütterung"],
     [5, "overweight", "Schritt für Schritt zum Wohlfühlgewicht"],
+    [1, "nutrition-overwhelm", "Klarheit im Futterdschungel"],
     [2, "nutrient-adequacy", "Mit Sicherheit ausgewogen füttern"],
   ]) {
     fireEvent.click(
@@ -103,11 +104,28 @@ test("approved solutions switch with selection and unmapped cards hide the panel
     const activePanel = screen.getByRole("region", { name: title });
     expect(container.querySelectorAll(".situation-solution")).toHaveLength(1);
     expect(activePanel.id).toBe(`solution-${id}`);
+    if (id === "nutrition-overwhelm") {
+      expect(
+        activePanel.querySelector(".solution-introduction").textContent,
+      ).toBe(
+        "Gemeinsam bringen wir Ordnung in die Vielfalt der Ernährungsempfehlungen. Auf wissenschaftlicher Grundlage zeige ich dir, worauf es bei der Ernährung deines Hundes wirklich ankommt.",
+      );
+      expect(
+        Array.from(
+          activePanel.querySelectorAll("li"),
+          (point) => point.textContent,
+        ),
+      ).toEqual([
+        "Orientierung statt widersprüchlicher Empfehlungen",
+        "Wissenschaftlich fundierte Einordnung",
+        "Klare Entscheidungen für deinen Fütterungsalltag",
+      ]);
+    }
     expect(
       container.querySelector(".selected").getAttribute("aria-details"),
     ).toBe(activePanel.id);
   }
-  for (const number of [1, 3, 6, 7]) {
+  for (const number of [3, 6, 7]) {
     fireEvent.click(
       screen.getByRole("button", { name: `Situation ${number}`, exact: true }),
     );

@@ -5,6 +5,7 @@ const approvedCases = [
   [2, "nutrient-adequacy", "Mit Sicherheit ausgewogen füttern"],
   [4, "diet-change", "Entspannt zur neuen Fütterung"],
   [5, "overweight", "Schritt für Schritt zum Wohlfühlgewicht"],
+  [1, "nutrition-overwhelm", "Klarheit im Futterdschungel"],
 ];
 
 for (const [name, width, height] of [
@@ -71,7 +72,7 @@ for (const [name, width, height] of [
         const box = await icon.boundingBox();
         expect(box.width).toBe(box.height);
       }
-      if (id === "nutrient-adequacy") {
+      if (id === "nutrient-adequacy" || id === "nutrition-overwhelm") {
         const fit = await panel.evaluate((section) => {
           const bounds = section.getBoundingClientRect();
           return Array.from(
@@ -110,6 +111,7 @@ for (const [name, width, height] of [
       });
     }
     const dot = page.getByRole("button", { name: "Situation 5", exact: true });
+    await dot.click();
     await dot.press("ArrowLeft");
     await expect(
       page.getByRole("region", { name: approvedCases[1][2] }),
@@ -125,7 +127,20 @@ for (const [name, width, height] of [
     await expect(
       page.getByRole("region", { name: approvedCases[0][2] }),
     ).toBeVisible();
-    for (const index of [1, 3, 6, 7]) {
+    // Wrap backwards from the first approved card to the final, unmapped situation.
+    await page
+      .getByRole("button", { name: "Situation 1", exact: true })
+      .click();
+    await dot.press("ArrowLeft");
+    await expect(
+      page.getByRole("button", { name: "Situation 7", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".situation-solution")).toHaveCount(0);
+    await dot.press("ArrowRight");
+    await expect(
+      page.getByRole("region", { name: approvedCases[3][2] }),
+    ).toBeVisible();
+    for (const index of [3, 6, 7]) {
       await page
         .getByRole("button", { name: `Situation ${index}`, exact: true })
         .click();

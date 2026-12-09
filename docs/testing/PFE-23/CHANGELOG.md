@@ -6,6 +6,34 @@ Record each reviewed increment here with its behavior, exact approved content,
 affected files, verification and commit status. Earlier verification reports are
 historical snapshots; use the report linked from the relevant entry.
 
+## Fourth solution — approved for commit, 2026-12-09
+
+Initial state: clean `PFE-23_solutions_modelling` at `2bd7e3e`, matching its local
+remote-tracking ref. User approved this increment for commit; this entry accompanies
+that commit. Verification artifacts retain the pre-commit review snapshot.
+No push is included.
+
+- Added approved `nutrition-overwhelm` mapping: **Klarheit im Futterdschungel**.
+- Introduction: Gemeinsam bringen wir Ordnung in die Vielfalt der
+  Ernährungsempfehlungen. Auf wissenschaftlicher Grundlage zeige ich dir, worauf
+  es bei der Ernährung deines Hundes wirklich ankommt.
+- Points: Orientierung statt widersprüchlicher Empfehlungen; Wissenschaftlich
+  fundierte Einordnung; Klare Entscheidungen für deinen Fütterungsalltag.
+- Only application change: `src/data/situationSolutions.js`. The previous three
+  entries are byte-for-byte unchanged; no rendering, icons, CSS, state or
+  dependency edits. Existing data-driven architecture required no changes.
+- Extended existing unit/browser case tables to cover four solutions and three
+  unmapped situations, new text fit, and first/last wrapping.
+- Passed 42 unit tests, 16 browser tests, production build and diff checks.
+  Reviewed desktop/tablet/mobile captures; no new overflow or clipping observed.
+- Read Confluence case study page 186220545, version 1. Its architecture applies;
+  its older progress count was superseded by actual source inspection.
+- Coverage: four of seven situations have approved solutions.
+
+Evidence: [focused diff](nutrition-overwhelm-solution.diff) and
+[verification report](nutrition-overwhelm-verification.json).
+Suggested commit: `PFE-23: Add approved nutrition overwhelm solution mapping`.
+
 ## Third solution — approved for commit, 2026-12-09
 
 Initial state: clean `PFE-23_solutions_modelling` at `7d01732`, three commits
@@ -132,8 +160,7 @@ Verification at that increment: 37 unit tests, 13 browser tests and build passed
 
 ## Remaining work
 
-- Approved solution copy for `nutrition-overwhelm`, `support-health`,
-  `selective-feeding` and `new-dog`.
+- Approved solution copy for `support-health`, `selective-feeding` and `new-dog`.
 - Card-click and swipe selection, as required by the wider PFE-23 ticket.
 - Final ticket verification and integration into `website-rebuild` remain
   separate actions.

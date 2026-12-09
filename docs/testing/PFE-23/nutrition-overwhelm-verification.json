@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-09",
+  "initialRepositoryStatus": {
+    "branch": "PFE-23_solutions_modelling",
+    "commit": "2bd7e3ebd326fe65738c831f7d68353790cb5a20",
+    "workingTree": "clean",
+    "aheadOfRemoteTrackingBranch": 0,
+    "remoteNotFetched": true
+  },
+  "reference": {
+    "url": "https://greenpawprint.atlassian.net/wiki/spaces/PTF/pages/186220545",
+    "versionRead": 1,
+    "finding": "Existing stable-ID mapping/approval/reusable-panel pattern supports the extension. Page progress count reflects an older state; inspected repository already has three approved entries."
+  },
+  "status": "Saved locally, not committed or pushed; awaiting review.",
+  "modifiedSourceAndTestFiles": [
+    "src/data/situationSolutions.js",
+    "src/components/SituationsCarousel.test.jsx",
+    "tests/e2e/situation-solution.spec.js"
+  ],
+  "runtimeDiff": "Exactly one approved nutrition-overwhelm entry using the supplied title, introduction and three points. Original diet-change, overweight and nutrient-adequacy blocks are byte-for-byte unchanged.",
+  "testDiff": "Extend existing approved-case tables in unit/browser tests, check exact new copy, include new mapping in text-fit checks, remove its former unmapped expectation and check wraparound from situation 1 to 7 and back.",
+  "checks": [
+    {
+      "command": "npm test",
+      "status": "passed",
+      "tests": 42,
+      "testFiles": 4
+    },
+    {
+      "command": "npm run build",
+      "status": "passed",
+      "transformedModules": 42
+    },
+    {
+      "command": "npm run test:e2e",
+      "status": "passed",
+      "tests": 16
+    },
+    {
+      "command": "git diff --check",
+      "status": "passed"
+    },
+    {
+      "check": "Three prior mappings preserved and runtime changes restricted to solution data",
+      "status": "passed"
+    }
+  ],
+  "behaviorVerified": [
+    "Selecting nutrition-overwhelm displays the approved title, introduction and all three points.",
+    "Switching through all four approved solutions displays exactly one corresponding panel with correct details association and focus retention.",
+    "support-health, selective-feeding and new-dog render no panel; existing unapproved/missing mapping suppression tests pass.",
+    "Initial situation 2 remains nutrient-adequacy. Existing navigation, keyboard, three-card neighbours, wrapping, 0/1/2/3+ datasets and stable-ID removal/reorder tests pass.",
+    "New text fits existing solution panel and text containers at desktop1440x1000, tablet768x1024 and mobile375x812; no page overflow and captures visually reviewed."
+  ],
+  "architecture": "No blocker; no rendering, presentation, positional icon, CSS, state-management, dependency or abstraction changes.",
+  "coverage": {
+    "approved": [
+      "diet-change",
+      "overweight",
+      "nutrient-adequacy",
+      "nutrition-overwhelm"
+    ],
+    "withoutSolution": [
+      "support-health",
+      "selective-feeding",
+      "new-dog"
+    ],
+    "approvedCount": 4,
+    "total": 7
+  },
+  "unexpectedFindings": [
+    "Confluence case study progress count is older than source; no external page edits made.",
+    "No implementation or verification failures in this increment."
+  ],
+  "sourceSha256": {
+    "src/data/situationSolutions.js": "69f8afb420bb998ea370a2389f84772b733a12996e208a2b18c7eb5185a49438",
+    "src/components/SituationsCarousel.test.jsx": "ed7bc32463af7619cbcb479cb746141a9fb65ebc23e4ef23ce6d64e386c24a8f",
+    "tests/e2e/situation-solution.spec.js": "1fa1c70afe9cec77ddad5c34925b695204f09600722575460cef98a5a1cca263"
+  },
+  "captureSha256": {
+    "test-results/situation-solution-approve-c623b-w-selection-at-desktop-size/nutrition-overwhelm-desktop.png": "f3e1c3708da7f413a7bdc75114376c9a396f3aa606ae0e79d3ac937b1afaa45d",
+    "test-results/situation-solution-approve-7963c-ow-selection-at-tablet-size/nutrition-overwhelm-tablet.png": "d0281c0c98b92123785fc3717513479a3eaf232783de3cc5e3ae06c40d90c679",
+    "test-results/situation-solution-approve-ecab6-ow-selection-at-mobile-size/nutrition-overwhelm-mobile.png": "3cfcccc30e915336ccb8cecc97594642311747e20e9b445cd5c03a173ef81ed3"
+  },
+  "evidenceLimits": "Chromium at the stated three widths, not exhaustive browser or screen-reader coverage. Generated raw screenshots are ignored test artifacts; report stores hashes. Sticky header hidden only during section capture.",
+  "suggestedCommitMessage": "PFE-23: Add approved nutrition overwhelm solution mapping"
+}
